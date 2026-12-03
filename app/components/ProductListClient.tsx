@@ -23,14 +23,19 @@ export default function ProductListClient({
     return products.filter(
       (product) =>
         product.title.toLowerCase().includes(text) &&
-        (category === "" || product.category === category),
+        (category === "" || product.category === category) &&
+        (minPrice === null || product.price >= minPrice) &&
+        (maxPrice === null || product.price <= maxPrice),
     );
-  }, [search, products, category]);
+  }, [search, products, category, minPrice, maxPrice]);
 
   const categories = useMemo(
     () => [...new Set(products.map((p) => p.category))].sort(),
     [products],
   );
+
+  const priceError =
+    minPrice !== null && maxPrice !== null && minPrice > maxPrice;
 
   return (
     <section>
@@ -41,10 +46,7 @@ export default function ProductListClient({
         onChange={(e) => setSearch(e.target.value)}
       />
 
-      <button onClick={() => setCategory("")}>
-        {" "}
-        Todas las categorías
-      </button>
+      <button onClick={() => setCategory("")}> Todas las categorías</button>
 
       <ul>
         {categories.map((cat) => (
@@ -53,6 +55,31 @@ export default function ProductListClient({
           </li>
         ))}
       </ul>
+
+      <input
+        type="number"
+        placeholder="Precio mínimo"
+        value={minPrice ?? ""}
+        onChange={(e) =>
+          setMinPrice(e.target.value === "" ? null : Number(e.target.value))
+        }
+      />
+
+      <input
+        type="number"
+        placeholder="Precio máximo"
+        value={maxPrice ?? ""}
+        onChange={(e) =>
+          setMaxPrice(e.target.value === "" ? null : Number(e.target.value))
+        }
+      />
+
+      {priceError && (
+        <p>
+          Revisa los importes.El precio mínimo no puede ser mayor que el precio
+          máximo.
+        </p>
+      )}
 
       <ul>
         {filteredProducts.map((product) => (
