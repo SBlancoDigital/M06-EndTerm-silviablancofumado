@@ -37,6 +37,8 @@ export default function ProductListClient({
   const priceError =
     minPrice !== null && maxPrice !== null && minPrice > maxPrice;
 
+  const emptyProducts = filteredProducts.length === 0;
+
   return (
     <section>
       <input
@@ -76,10 +78,12 @@ export default function ProductListClient({
 
       {priceError && (
         <p>
-          Revisa los importes.El precio mínimo no puede ser mayor que el precio
+          Revisa los importes. El precio mínimo no puede ser mayor que el precio
           máximo.
         </p>
       )}
+
+      {emptyProducts && <p> No se han encontrado productos que coincidan con los criterios de búsqueda</p>}
 
       <ul>
         {filteredProducts.map((product) => (
