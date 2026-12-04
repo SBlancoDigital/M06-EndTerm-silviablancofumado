@@ -1,7 +1,7 @@
 "use client";
 
 import { Product } from "../types/product";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 interface ProductListClientProps {
   initialProducts: Product[];
@@ -17,6 +17,34 @@ export default function ProductListClient({
   const [minPrice, setMinPrice] = useState<number | null>(null);
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [search, setSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadProducts() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const url =
+          search === ""
+            ? "https://dummyjson.com/products?limit=30"
+            : `https://dummyjson.com/products/search?q=${search}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error("La API no respondió correctamente");
+        }
+        const data = await response.json();
+        setProducts(data.products);
+      } catch (caught) {
+        setError(
+          "No se han podido cargar los productos. Inténtalo de nuevo más tarde.",
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    void loadProducts();
+  }, [search]);
 
   const filteredProducts = useMemo(() => {
     const text = search.toLowerCase().trim();
@@ -83,7 +111,13 @@ export default function ProductListClient({
         </p>
       )}
 
-      {emptyProducts && <p> No se han encontrado productos que coincidan con los criterios de búsqueda</p>}
+      {emptyProducts && (
+        <p>
+          {" "}
+          No se han encontrado productos que coincidan con los criterios de
+          búsqueda
+        </p>
+      )}
 
       <ul>
         {filteredProducts.map((product) => (
