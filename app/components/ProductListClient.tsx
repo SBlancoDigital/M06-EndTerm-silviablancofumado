@@ -65,7 +65,7 @@ export default function ProductListClient({
   const priceError =
     minPrice !== null && maxPrice !== null && minPrice > maxPrice;
 
-  const emptyProducts = filteredProducts.length === 0;
+  const emptyProducts = filteredProducts.length === 0 && !error && !isLoading;
 
   return (
     <section>
@@ -113,11 +113,13 @@ export default function ProductListClient({
 
       {emptyProducts && (
         <p>
-          {" "}
           No se han encontrado productos que coincidan con los criterios de
           búsqueda
         </p>
       )}
+
+      {isLoading && <p>Los productos se están cargando...</p>}
+      {error && <p>{error}</p>}
 
       <ul>
         {filteredProducts.map((product) => (
