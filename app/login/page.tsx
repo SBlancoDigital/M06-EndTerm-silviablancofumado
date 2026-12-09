@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
- 
   const [username, setUsername] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const { state, dispatch } = useAuth();
+  const { dispatch } = useAuth();
+  const router = useRouter();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -28,20 +29,21 @@ export default function LoginPage() {
       }
       const data = await response.json();
       dispatch({
-  type: "LOGIN_SUCCESS",
-  payload: {
-    user: {
-      id: data.id,
-      email: data.email,
-      username: data.username,
-      firstName: data.firstName,
-    },
-    token: data.token,
-  },
-});
+        type: "LOGIN_SUCCESS",
+        payload: {
+          user: {
+            id: data.id,
+            email: data.email,
+            username: data.username,
+            firstName: data.firstName,
+          },
+          token: data.accessToken,
+        },
+      });
+      router.push("/");
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : "Ha ocurrido un errordo",
+        caught instanceof Error ? caught.message : "Ha ocurrido un error",
       );
     } finally {
       setIsLoading(false);
@@ -51,7 +53,7 @@ export default function LoginPage() {
   return (
     <main>
       <h1>Iniciar sesión</h1>
-      {state.isAuthenticated && <p>Hola, {state.user?.firstName}</p>}
+
       <form onSubmit={handleSubmit}>
         campo de usuario:{" "}
         <input
