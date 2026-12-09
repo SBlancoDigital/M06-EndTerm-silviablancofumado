@@ -1,7 +1,7 @@
 "use client";
 
 import { Product } from "../types/product";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 interface ProductListClientProps {
   initialProducts: Product[];
@@ -17,20 +17,55 @@ export default function ProductListClient({
   const [minPrice, setMinPrice] = useState<number | null>(null);
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [search, setSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadProducts() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const url =
+          search === ""
+            ? "https://dummyjson.com/products?limit=30"
+            : `https://dummyjson.com/products/search?q=${search}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error("La API no respondió correctamente");
+        }
+        const data = await response.json();
+        setProducts(data.products);
+      } catch (caught) {
+        setError(
+          "No se han podido cargar los productos. Inténtalo de nuevo más tarde.",
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    void loadProducts();
+  }, [search]);
 
   const filteredProducts = useMemo(() => {
     const text = search.toLowerCase().trim();
     return products.filter(
       (product) =>
         product.title.toLowerCase().includes(text) &&
-        (category === "" || product.category === category),
+        (category === "" || product.category === category) &&
+        (minPrice === null || product.price >= minPrice) &&
+        (maxPrice === null || product.price <= maxPrice),
     );
-  }, [search, products, category]);
+  }, [search, products, category, minPrice, maxPrice]);
 
   const categories = useMemo(
     () => [...new Set(products.map((p) => p.category))].sort(),
     [products],
   );
+
+  const priceError =
+    minPrice !== null && maxPrice !== null && minPrice > maxPrice;
+
+  const emptyProducts = filteredProducts.length === 0 && !error && !isLoading;
 
   return (
     <section>
@@ -41,10 +76,7 @@ export default function ProductListClient({
         onChange={(e) => setSearch(e.target.value)}
       />
 
-      <button onClick={() => setCategory("")}>
-        {" "}
-        Todas las categorías
-      </button>
+      <button onClick={() => setCategory("")}> Todas las categorías</button>
 
       <ul>
         {categories.map((cat) => (
@@ -53,6 +85,41 @@ export default function ProductListClient({
           </li>
         ))}
       </ul>
+
+      <input
+        type="number"
+        placeholder="Precio mínimo"
+        value={minPrice ?? ""}
+        onChange={(e) =>
+          setMinPrice(e.target.value === "" ? null : Number(e.target.value))
+        }
+      />
+
+      <input
+        type="number"
+        placeholder="Precio máximo"
+        value={maxPrice ?? ""}
+        onChange={(e) =>
+          setMaxPrice(e.target.value === "" ? null : Number(e.target.value))
+        }
+      />
+
+      {priceError && (
+        <p>
+          Revisa los importes. El precio mínimo no puede ser mayor que el precio
+          máximo.
+        </p>
+      )}
+
+      {emptyProducts && (
+        <p>
+          No se han encontrado productos que coincidan con los criterios de
+          búsqueda
+        </p>
+      )}
+
+      {isLoading && <p>Los productos se están cargando...</p>}
+      {error && <p>{error}</p>}
 
       <ul>
         {filteredProducts.map((product) => (
