@@ -2,6 +2,7 @@
 
 import { Product } from "../types/product";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 
 interface ProductListClientProps {
   initialProducts: Product[];
@@ -124,7 +125,7 @@ export default function ProductListClient({
       <ul>
         {filteredProducts.map((product) => (
           <li key={product.id}>
-            <h2>{product.title}</h2>
+            <h2><Link href={`/products/${product.id}`}>{product.title}</Link></h2>
             <p>{product.description}</p>
             <p>Price: {product.price}</p>
             <p>Rating: {product.rating}</p>
