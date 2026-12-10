@@ -1,4 +1,5 @@
 import { Product } from "../../types/product";
+import ProductActions from "../../components/ProductActions";
 
 export default async function ProductDetailPage({
   params,
@@ -20,6 +21,7 @@ export default async function ProductDetailPage({
       <p>Stock: {product.stock}</p>
       <p>Descripción: {product.description}</p>
       <img src={product.images[0]} alt={product.title} />
+        <ProductActions product={product} />
     </main>
   );
 }
