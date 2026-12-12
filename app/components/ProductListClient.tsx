@@ -71,7 +71,7 @@ export default function ProductListClient({
 
   return (
     <section>
-      <input
+      <input className="border border-gray-300 rounded px-3 py-2"
         type="text"
         placeholder="Buscar producto..."
         value={search}
@@ -88,7 +88,7 @@ export default function ProductListClient({
         ))}
       </ul>
 
-      <input
+      <input className="border border-gray-300 rounded px-3 py-2"
         type="number"
         placeholder="Precio mínimo"
         value={minPrice ?? ""}
@@ -97,7 +97,7 @@ export default function ProductListClient({
         }
       />
 
-      <input
+      <input className="border border-gray-300 rounded px-3 py-2"
         type="number"
         placeholder="Precio máximo"
         value={maxPrice ?? ""}
