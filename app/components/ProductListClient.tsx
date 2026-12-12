@@ -73,6 +73,7 @@ export default function ProductListClient({
 
   return (
     <section>
+      <div className="bg-rose-100  rounded-lg p-4 mb-8">
       <input
         className="border border-gray-300 rounded px-3 py-2 w-full mb-4"
         type="text"
@@ -132,9 +133,11 @@ export default function ProductListClient({
       />
 </div>
 </div>
+</div>
       {priceError && (
-        <p>
-          Revisa los importes. El precio mínimo no puede ser mayor que el precio
+        <p className="text-red-700">
+          Revisa los importes. 
+          El precio mínimo no puede ser mayor que el precio
           máximo.
         </p>
       )}
@@ -149,7 +152,7 @@ export default function ProductListClient({
       {isLoading && <p>Los productos se están cargando...</p>}
       {error && <p>{error}</p>}
 
-      <ul>
+      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredProducts.map((product) => (
           <li key={product.id}>
             <h2>
