@@ -3,6 +3,7 @@
 import { Product } from "../types/product";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 interface ProductListClientProps {
   initialProducts: Product[];
@@ -38,7 +39,7 @@ export default function ProductListClient({
         setProducts(data.products);
       } catch (caught) {
         setError(
-          "No se han podido cargar los productos. Inténtalo de nuevo más tarde.",
+          caught instanceof Error ? caught.message :"No se han podido cargar los productos. Inténtalo de nuevo más tarde.",
         );
       } finally {
         setIsLoading(false);
@@ -129,7 +130,7 @@ export default function ProductListClient({
             <p>{product.description}</p>
             <p>Price: {product.price}</p>
             <p>Rating: {product.rating}</p>
-            <img src={product.thumbnail} alt={product.title} />
+            <Image src={product.thumbnail} alt={product.title} width={200} height={200} />
           </li>
         ))}
       </ul>
