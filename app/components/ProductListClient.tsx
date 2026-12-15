@@ -3,6 +3,7 @@
 import { Product } from "../types/product";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 interface ProductListClientProps {
   initialProducts: Product[];
@@ -38,7 +39,9 @@ export default function ProductListClient({
         setProducts(data.products);
       } catch (caught) {
         setError(
-          "No se han podido cargar los productos. Inténtalo de nuevo más tarde.",
+          caught instanceof Error
+            ? caught.message
+            : "No se han podido cargar los productos. Inténtalo de nuevo más tarde.",
         );
       } finally {
         setIsLoading(false);
@@ -70,43 +73,73 @@ export default function ProductListClient({
 
   return (
     <section>
-      <input
-        type="text"
-        placeholder="Buscar producto..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
+      <div className="bg-rose-100  rounded-lg p-4 mb-8">
+        <input
+          className="border border-gray-300 rounded px-3 py-2 w-full mb-4 bg-white"
+          type="text"
+          placeholder="Buscar producto..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <ul className="flex flex-wrap gap-2">
+            <li>
+              <button
+                className={
+                  category === ""
+                    ? "rounded-full px-3 py-1 bg-[#750527] text-white"
+                    : "rounded-full px-3 py-1 bg-gray-100"
+                }
+                onClick={() => setCategory("")}
+              >
+                Todas las categorías
+              </button>
+            </li>
 
-      <button onClick={() => setCategory("")}> Todas las categorías</button>
+            {categories.map((cat) => (
+              <li key={cat}>
+                <button
+                  className={
+                    category === cat
+                      ? "rounded-full px-3 py-1 bg-[#750527] text-white"
+                      : "rounded-full px-3 py-1 bg-gray-100"
+                  }
+                  onClick={() => setCategory(cat)}
+                >
+                  {cat}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="flex gap-2" >
+            <input
+              className="border border-gray-300 rounded px-3 py-2 bg-white"
+              type="number"
+              placeholder="Precio mínimo"
+              value={minPrice ?? ""}
+              onChange={(e) =>
+                setMinPrice(
+                  e.target.value === "" ? null : Number(e.target.value),
+                )
+              }
+            />
 
-      <ul>
-        {categories.map((cat) => (
-          <li key={cat}>
-            <button onClick={() => setCategory(cat)}>{cat}</button>
-          </li>
-        ))}
-      </ul>
-
-      <input
-        type="number"
-        placeholder="Precio mínimo"
-        value={minPrice ?? ""}
-        onChange={(e) =>
-          setMinPrice(e.target.value === "" ? null : Number(e.target.value))
-        }
-      />
-
-      <input
-        type="number"
-        placeholder="Precio máximo"
-        value={maxPrice ?? ""}
-        onChange={(e) =>
-          setMaxPrice(e.target.value === "" ? null : Number(e.target.value))
-        }
-      />
-
+            <input
+              className="border border-gray-300 rounded px-3 py-2 bg-white"
+              type="number"
+              placeholder="Precio máximo"
+              value={maxPrice ?? ""}
+              onChange={(e) =>
+                setMaxPrice(
+                  e.target.value === "" ? null : Number(e.target.value),
+                )
+              }
+            />
+          </div>
+        </div>
+      </div>
       {priceError && (
-        <p>
+        <p className="text-red-700">
           Revisa los importes. El precio mínimo no puede ser mayor que el precio
           máximo.
         </p>
@@ -122,14 +155,22 @@ export default function ProductListClient({
       {isLoading && <p>Los productos se están cargando...</p>}
       {error && <p>{error}</p>}
 
-      <ul>
+      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredProducts.map((product) => (
-          <li key={product.id}>
-            <h2><Link href={`/products/${product.id}`}>{product.title}</Link></h2>
-            <p>{product.description}</p>
-            <p>Price: {product.price}</p>
-            <p>Rating: {product.rating}</p>
-            <img src={product.thumbnail} alt={product.title} />
+          <li className="border border-gray-200 rounded-lg p-4 shadow-sm" key={product.id}>
+             <Image className="mx-auto mb-4"
+              src={product.thumbnail}
+              alt={product.title}
+              width={200}
+              height={200}
+            />
+            <h2 className="text-lg font-semibold mb-2">
+              <Link className="hover:underline" href={`/products/${product.id}`}>{product.title}</Link>
+            </h2>
+            <p className="text-sm text-gray-600 mb-3">{product.description}</p>
+            <p className="font-bold text-[#750527] ">Precio: {product.price.toFixed(2)}€</p>
+            <p className="text-sm">Rating: {product.rating}</p>
+           
           </li>
         ))}
       </ul>

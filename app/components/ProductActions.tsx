@@ -45,7 +45,7 @@ export default function ProductActions({ product }: ProductActionsProps) {
     }
   }
 
-  async function handleEdit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleEdit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
@@ -66,7 +66,9 @@ export default function ProductActions({ product }: ProductActionsProps) {
         throw new Error("Error: No se ha podido actualizar el producto");
       }
       const updated = await response.json();
-      setSuccess(`Producto actualizado: ${updated.title} — ${updated.price} €`);
+      setSuccess(
+        `${updated.title} — ${updated.price} € — ${updated.description}`,
+      );
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -83,37 +85,60 @@ export default function ProductActions({ product }: ProductActionsProps) {
   }
 
   return (
-    <section>
-      <form onSubmit={handleEdit}>
-        <h2>Editar producto</h2>
-        Titulo:{" "}
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        Precio:{" "}
-        <input
-          type="number"
-          value={price}
-          onChange={(e) => setPrice(Number(e.target.value))}
-        />
-        Descripción:{" "}
-        <input
-          type="text"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-        <button type="submit" disabled={isLoading}>
+    <section className="mt-10 border-t border-gray-200 pt-6">
+      <form className="flex flex-col gap-4 max-w-md" onSubmit={handleEdit}>
+        <h2 className="text-xl font-bold mb-4">Editar producto</h2>
+        <label className="flex flex-col gap-1">
+          Título:{" "}
+          <input
+            className="border border-gray-300 rounded px-3 py-2"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          Precio:{" "}
+          <input
+            className="border border-gray-300 rounded px-3 py-2"
+            type="number"
+            value={price}
+            onChange={(e) => setPrice(Number(e.target.value))}
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          Descripción:{" "}
+          <input
+            className="border border-gray-300 rounded px-3 py-2"
+            type="text"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </label>
+
+        <button
+          className="bg-[#750527] text-white rounded px-4 py-2"
+          type="submit"
+          disabled={isLoading}
+        >
           Guardar cambios
         </button>
       </form>
-      {success && <p>{success}</p>}
+      {success && (
+        <p>
+          <strong>Producto actualizado:</strong> {success}
+        </p>
+      )}
 
-      <button onClick={handleDelete} disabled={isLoading}>
+      <button
+        className="border border-red-700 text-red-700 rounded px-4 py-2 mt-4"
+        onClick={handleDelete}
+        disabled={isLoading}
+      >
         {isLoading ? "Eliminando..." : "Eliminar producto"}
       </button>
-      {error && <p>{error}</p>}
+      {error && <p className="text-red-700">{error}</p>}
     </section>
   );
 }

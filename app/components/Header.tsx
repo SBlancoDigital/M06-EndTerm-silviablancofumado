@@ -14,14 +14,14 @@ export default function Header() {
   }
 
   return (
-    <header>
-      <Link href="/">Market Lens by Silvia Blanco</Link>
+    <header className="flex items-center justify-between p-4 bg-[#750527] text-white">
+      <Link className="text-xl font-bold" href="/">Market Lens by Silvia Blanco</Link>
 
       {state.isAuthenticated ? (
-        <>
+        <div className="flex items-center gap-4">
           <p>Hola, {state.user?.firstName}</p>
           <button onClick={handleLogout}>Cerrar sesión</button>
-        </>
+        </div>
       ) : (
         <Link href="/login">Iniciar sesión</Link>
       )}

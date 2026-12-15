@@ -51,25 +51,33 @@ export default function LoginPage() {
   }
 
   return (
-    <main>
-      <h1>Iniciar sesión</h1>
+    <main className="max-w-sm mx-auto mt-16 p-6 border border-gray-200 rounded-lg shadow-sm">
+      <h1 className="text-2xl font-bold text-[#750527] mb-6">Iniciar sesión</h1>
 
-      <form onSubmit={handleSubmit}>
-        campo de usuario:{" "}
-        <input
-          type="text"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-        campo de contraseña:{" "}
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <button type="submit">Entrar</button>
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        <label className="flex flex-col gap-1">
+          Usuario:{" "}
+          <input
+            className="border border-gray-300 rounded px-3 py-2"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          Contraseña:{" "}
+          <input
+            className="border border-gray-300 rounded px-3 py-2"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </label>
+        <button className="bg-[#750527] text-white rounded px-4 py-2" type="submit">
+          Entrar
+        </button>
         {isLoading && <p>Entrando...</p>}
-        {error && <p>{error}</p>}
+        {error && <p className="text-red-700">{error}</p>}
       </form>
     </main>
   );

@@ -10,8 +10,8 @@ export default async function Home() {
   const products : Product[] = data.products;
 
   return (
-    <main>
-      <h1>Market Lens by Silvia Blanco</h1>
+    <main className="max-w-6xl mx-auto p-6">
+      <h1 className="text-2xl font-bold mb-6 text-[#750527]">Catálogo de Productos</h1>
       <ProductListClient initialProducts={products} />
     </main>
   );
